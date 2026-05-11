@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vertex Labs — MTSS Reteach | Unit 5 Ch. 1</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f8f9fa;color:#1a1a1a;min-height:100vh;padding:0}
+.page-header{background:#1A7A6E;color:#fff;padding:16px 24px;display:flex;align-items:center;justify-content:space-between}
+.page-header h1{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.page-header .sub{font-size:12px;opacity:.75;margin-top:2px}
+.score-badge{background:rgba(255,255,255,.15);border-radius:8px;padding:6px 14px;font-size:13px;font-weight:500;text-align:right;display:none}
+.score-badge.show{display:block}
+.score-badge .label{font-size:10px;opacity:.75;text-transform:uppercase;letter-spacing:.05em}
+.container{max-width:820px;margin:0 auto;padding:20px 16px}
+.tabs{display:flex;gap:0;border-bottom:2px solid #e0e0e0;margin-bottom:20px}
+.tab-btn{padding:10px 22px;font-size:14px;font-weight:500;color:#666;background:transparent;border:none;border-bottom:3px solid transparent;cursor:pointer;margin-bottom:-2px;transition:color .15s,border-color .15s;display:flex;align-items:center;gap:6px}
+.tab-btn.active{color:#1A7A6E;border-bottom-color:#1A7A6E}
+.tab-btn:hover:not(.active){color:#333}
+.tab-pane{display:none}.tab-pane.active{display:block}
+.progress-wrap{margin-bottom:16px}
+.progress-label{font-size:12px;color:#666;margin-bottom:4px;display:flex;justify-content:space-between}
+.progress-bar{height:5px;background:#e0e0e0;border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:#1A7A6E;border-radius:3px;transition:width .3s}
+.intro-text{font-size:13px;color:#555;margin-bottom:16px;line-height:1.55;background:#f0faf7;border-left:3px solid #1A7A6E;padding:10px 13px;border-radius:0 6px 6px 0}
+.section-label{font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.card-pool{display:flex;flex-wrap:wrap;gap:8px;min-height:64px;padding:12px;background:#fff;border-radius:8px;border:2px dashed #c8e8e4;margin-bottom:16px}
+.card-pool.drag-over{border-color:#1A7A6E;background:#f0faf7}
+.sort-card{padding:9px 12px;background:#fff;border:1px solid #ddd;border-left:3px solid #1A7A6E;border-radius:6px;font-size:12.5px;color:#222;cursor:grab;max-width:240px;line-height:1.45;user-select:none;transition:box-shadow .1s,opacity .15s}
+.sort-card:hover{box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.sort-card.dragging{opacity:.35;cursor:grabbing}
+.sort-card.placed{border-left-color:#888}
+.swot-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.swot-zone{border-radius:8px;padding:10px;min-height:130px;transition:filter .1s}
+.swot-zone.drag-over{filter:brightness(.96)}
+.swot-zone.S{background:#e8f5e9;border:1.5px dashed #43a047}
+.swot-zone.W{background:#ffebee;border:1.5px dashed #e53935}
+.swot-zone.O{background:#e3f2fd;border:1.5px dashed #1e88e5}
+.swot-zone.T{background:#fff3e0;border:1.5px dashed #fb8c00}
+.swot-zone-label{font-size:11px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.swot-zone.S .swot-zone-label{color:#2e7d32}
+.swot-zone.W .swot-zone-label{color:#c62828}
+.swot-zone.O .swot-zone-label{color:#1565c0}
+.swot-zone.T .swot-zone-label{color:#e65100}
+.swot-zone .sort-card{max-width:100%;width:100%;margin-bottom:6px}
+.swot-zone.S .sort-card{border-left-color:#43a047}
+.swot-zone.W .sort-card{border-left-color:#e53935}
+.swot-zone.O .sort-card{border-left-color:#1e88e5}
+.swot-zone.T .sort-card{border-left-color:#fb8c00}
+.btn-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn-primary{display:inline-flex;align-items:center;gap:6px;padding:9px 20px;font-size:13px;font-weight:600;background:#1A7A6E;color:#fff;border:none;border-radius:6px;cursor:pointer;transition:background .15s}
+.btn-primary:hover{background:#0F5951}
+.btn-primary:disabled{background:#ccc;cursor:not-allowed}
+.btn-secondary{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;font-size:13px;font-weight:500;background:#fff;color:#555;border:1px solid #ddd;border-radius:6px;cursor:pointer;transition:background .15s}
+.btn-secondary:hover{background:#f5f5f5}
+.feedback-box{margin-top:12px;padding:12px 14px;border-radius:6px;font-size:13px;line-height:1.5;display:none}
+.feedback-box.show{display:block}
+.feedback-box.good{background:#e8f5e9;color:#1b5e20;border:1px solid #a5d6a7}
+.feedback-box.bad{background:#ffebee;color:#b71c1c;border:1px solid #ef9a9a}
+.result-tag{display:inline-block;padding:1px 7px;border-radius:99px;font-size:10px;font-weight:600;margin-left:5px;vertical-align:middle}
+.result-tag.correct{background:#e8f5e9;color:#2e7d32}
+.result-tag.wrong{background:#ffebee;color:#c62828}
+.done-banner{text-align:center;padding:24px 16px;background:#f0faf7;border-radius:10px;border:1px solid #c8e8e4;margin-top:16px;display:none}
+.done-banner.show{display:block}
+.done-banner .score{font-size:28px;font-weight:700;color:#1A7A6E;margin:.5rem 0}
+.done-banner p{font-size:13px;color:#555;margin-bottom:14px}
+.smart-ref{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.smart-pill{padding:5px 12px;border-radius:99px;font-size:12px;font-weight:600;background:#fff;border:1px solid #ddd;color:#444}
+.smart-pill span{color:#1A7A6E}
+.goal-block{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:14px;margin-bottom:14px}
+.goal-num{font-size:11px;font-weight:600;color:#1A7A6E;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.goal-text{font-size:14px;font-style:italic;color:#222;margin-bottom:10px;padding:10px 12px;background:#f8f9fa;border-radius:6px;border-left:3px solid #1A7A6E;line-height:1.5}
+.hint{font-size:12px;color:#888;margin-bottom:10px;display:flex;align-items:flex-start;gap:5px}
+.checks-label{font-size:12px;font-weight:500;color:#555;margin-bottom:6px}
+.missing-checks{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.check-pill{padding:5px 14px;border-radius:99px;font-size:12px;font-weight:600;border:1.5px solid #ddd;cursor:pointer;background:#fff;color:#666;transition:all .12s}
+.check-pill.selected{background:#1A7A6E;color:#fff;border-color:#1A7A6E}
+.rewrite-area{width:100%;min-height:72px;padding:9px 11px;font-size:13px;font-family:inherit;color:#222;background:#fff;border:1px solid #ddd;border-radius:6px;resize:vertical;line-height:1.5}
+.rewrite-area:focus{outline:none;border-color:#1A7A6E;box-shadow:0 0 0 2px rgba(26,122,110,.12)}
+.goal-feedback{font-size:12px;margin-top:8px;padding:8px 11px;border-radius:6px;display:none;line-height:1.5}
+.goal-feedback.show{display:block}
+.goal-feedback.good{background:#e8f5e9;color:#1b5e20}
+.goal-feedback.bad{background:#ffebee;color:#b71c1c}
+.footer{text-align:center;padding:20px;font-size:11px;color:#aaa;border-top:1px solid #eee;margin-top:32px}
+@media(max-width:600px){.swot-grid{grid-template-columns:1fr}.sort-card{max-width:100%}}
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div>
+    <div class="h1" style="font-size:17px;font-weight:600">Vertex Labs — MTSS Reteach</div>
+    <div class="sub">Unit 5 · Chapter 1 · Strategic Management · Intro to Management</div>
+  </div>
+  <div class="score-badge" id="score-badge">
+    <div class="label">Score</div>
+    <div id="score-badge-val">—</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-btn-swot" onclick="switchTab('swot',this)">
+      <i class="ti ti-layout-grid"></i> Part 1 — SWOT Sort
+    </button>
+    <button class="tab-btn" id="tab-btn-smart" onclick="switchTab('smart',this)">
+      <i class="ti ti-target"></i> Part 2 — SMART Goals
+    </button>
+  </div>
+
+  <!-- SWOT TAB -->
+
+  <div id="tab-swot" class="tab-pane active">
+    <div class="progress-wrap">
+      <div class="progress-label"><span id="swot-progress-label">Place all 12 cards to unlock Check Answers</span><span id="swot-count">0 / 12</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="swot-progress" style="width:0%"></div></div>
+    </div>
+    <div class="intro-text">Drag each card into the correct SWOT category for Vertex Labs. Remember: Strengths and Weaknesses are <strong>internal</strong> (inside the company's control). Opportunities and Threats are <strong>external</strong> (outside forces).</div>
+
+```
+<div class="section-label">Cards to sort</div>
+<div class="card-pool" id="pool" ondragover="allowDrop(event);this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="dropToPool(event);this.classList.remove('drag-over')"></div>
+
+<div class="section-label">Drop zones</div>
+<div class="swot-grid">
+  <div class="swot-zone S" id="zone-S" ondragover="allowDrop(event);this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="dropToZone(event,'S');this.classList.remove('drag-over')">
+    <div class="swot-zone-label"><i class="ti ti-trending-up"></i> Strengths — internal positives</div>
+  </div>
+  <div class="swot-zone W" id="zone-W" ondragover="allowDrop(event);this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="dropToZone(event,'W');this.classList.remove('drag-over')">
+    <div class="swot-zone-label"><i class="ti ti-trending-down"></i> Weaknesses — internal negatives</div>
+  </div>
+  <div class="swot-zone O" id="zone-O" ondragover="allowDrop(event);this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="dropToZone(event,'O');this.classList.remove('drag-over')">
+    <div class="swot-zone-label"><i class="ti ti-arrows-right-left"></i> Opportunities — external positives</div>
+  </div>
+  <div class="swot-zone T" id="zone-T" ondragover="allowDrop(event);this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="dropToZone(event,'T');this.classList.remove('drag-over')">
+    <div class="swot-zone-label"><i class="ti ti-alert-triangle"></i> Threats — external negatives</div>
+  </div>
+</div>
+
+<div class="btn-row">
+  <button class="btn-primary" id="swot-check-btn" onclick="checkSwot()" disabled>
+    <i class="ti ti-check"></i> Check Answers
+  </button>
+  <button class="btn-secondary" onclick="resetSwot()"><i class="ti ti-refresh"></i> Reset</button>
+</div>
+<div class="feedback-box" id="swot-feedback"></div>
+<div class="done-banner" id="swot-done">
+  <div class="score" id="swot-score-display"></div>
+  <p>All cards correctly sorted. Head to Part 2 to practice SMART goals.</p>
+  <button class="btn-primary" onclick="switchTab('smart',document.getElementById('tab-btn-smart'))">Go to Part 2 <i class="ti ti-arrow-right"></i></button>
+</div>
+```
+
+  </div>
+
+  <!-- SMART TAB -->
+
+  <div id="tab-smart" class="tab-pane">
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Complete all 5 goal rewrites</span><span id="smart-count">0 / 5 rewritten</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="smart-progress" style="width:0%"></div></div>
+    </div>
+    <div class="intro-text">Each goal below is missing one or more SMART elements. First select what's missing, then rewrite the goal so it's fully SMART. Use Vertex Labs as the company in your rewrite.</div>
+
+```
+<div class="smart-ref">
+  <div class="smart-pill"><span>S</span> Specific</div>
+  <div class="smart-pill"><span>M</span> Measurable</div>
+  <div class="smart-pill"><span>A</span> Achievable</div>
+  <div class="smart-pill"><span>R</span> Relevant</div>
+  <div class="smart-pill"><span>T</span> Time-bound</div>
+</div>
+
+<div id="smart-goals-container"></div>
+
+<div class="btn-row">
+  <button class="btn-primary" id="smart-check-btn" onclick="checkSmart()"><i class="ti ti-check"></i> Check My Rewrites</button>
+  <button class="btn-secondary" onclick="resetSmart()"><i class="ti ti-refresh"></i> Reset</button>
+</div>
+
+<div class="done-banner" id="smart-done" style="margin-top:16px">
+  <div class="score" id="smart-score-display"></div>
+  <p>Both parts complete. You are ready for the Canvas formative quiz.</p>
+</div>
+```
+
+  </div>
+
+</div>
+
+<div class="footer">RidgeLine Supply Co. &nbsp;·&nbsp; Intro to Management — Unit 5, Chapter 1 &nbsp;·&nbsp; MTSS Reteach</div>
+
+<script>
+const CARDS=[
+  {id:'c1',text:"Vertex Labs's software is consistently praised by teachers for being easy to navigate — even for non-tech-savvy users.",cat:'S'},
+  {id:'c2',text:"Three of Vertex's last four product launches missed both their budget and timeline by more than 20%.",cat:'W'},
+  {id:'c3',text:"A well-funded competitor recently announced a new edtech platform targeting the same K-12 districts Vertex serves.",cat:'T'},
+  {id:'c4',text:"School districts nationwide are increasing technology budgets following new state digital learning mandates.",cat:'O'},
+  {id:'c5',text:"Vertex has no formal mission statement, vision statement, or documented strategic plan.",cat:'W'},
+  {id:'c6',text:"Vertex's lead developer has built relationships with curriculum directors at 14 high-growth school districts in three states.",cat:'S'},
+  {id:'c7',text:"A new federal grant program is providing funding for districts to purchase classroom productivity tools — Vertex's core product category.",cat:'O'},
+  {id:'c8',text:"Employee survey results show that 62% of Vertex's staff are unclear on the company's priorities for the next 12 months.",cat:'W'},
+  {id:'c9',text:"Proposed state legislation could require third-party vendors to complete a lengthy data privacy certification before selling to districts.",cat:'T'},
+  {id:'c10',text:"Vertex is the only edtech vendor in its market segment that offers live onboarding support for every new district client.",cat:'S'},
+  {id:'c11',text:"Two large competitors recently raised significant funding, giving them resources to undercut Vertex on price.",cat:'T'},
+  {id:'c12',text:"Remote and hybrid work trends have increased demand for digital collaboration tools in schools — a category Vertex could expand into.",cat:'O'},
+];
+
+const GOALS=[
+  {id:'g1',text:"Vertex Labs wants to improve customer satisfaction.",missing:['M','T'],hint:"How will you measure it? By when?"},
+  {id:'g2',text:"Vertex will become the best edtech company in the country within 90 days.",missing:['A','M'],hint:"Is 'best in the country' achievable in 90 days for a 28-person startup? Can you actually measure 'best'?"},
+  {id:'g3',text:"Vertex Labs will increase revenue.",missing:['S','M','T'],hint:"By how much? Measured how? By when?"},
+  {id:'g4',text:"By Q3, Vertex will hire more developers to fix product launch problems.",missing:['S','M'],hint:"How many developers? What does 'fix' look like as a measurable outcome?"},
+  {id:'g5',text:"Vertex will complete a data privacy certification.",missing:['T'],hint:"By when? A goal without a deadline is just a wish."},
+];
+
+let dragId=null;
+let swotDone=false;
+let smartDone=false;
+let swotScore=0;
+let smartScore=0;
+
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+function buildPool(){
+  const pool=document.getElementById('pool');
+  pool.innerHTML='';
+  shuffle(CARDS).forEach(c=>{
+    const el=document.createElement('div');
+    el.className='sort-card';
+    el.draggable=true;
+    el.id='card-'+c.id;
+    el.dataset.cat=c.cat;
+    el.textContent=c.text;
+    el.addEventListener('dragstart',e=>{dragId=c.id;setTimeout(()=>el.classList.add('dragging'),0);e.dataTransfer.effectAllowed='move';});
+    el.addEventListener('dragend',()=>el.classList.remove('dragging'));
+    pool.appendChild(el);
+  });
+}
+
+function allowDrop(e){e.preventDefault();}
+
+function dropToZone(e,zone){
+  e.preventDefault();
+  if(!dragId)return;
+  const el=document.getElementById('card-'+dragId);
+  if(!el)return;
+  document.getElementById('zone-'+zone).appendChild(el);
+  dragId=null;
+  updateSwotProgress();
+}
+
+function dropToPool(e){
+  e.preventDefault();
+  if(!dragId)return;
+  const el=document.getElementById('card-'+dragId);
+  if(!el)return;
+  document.getElementById('pool').appendChild(el);
+  dragId=null;
+  updateSwotProgress();
+}
+
+function updateSwotProgress(){
+  const placed=document.querySelectorAll('.swot-zone .sort-card').length;
+  const pct=Math.round((placed/12)*100);
+  document.getElementById('swot-progress').style.width=pct+'%';
+  document.getElementById('swot-count').textContent=placed+' / 12';
+  document.getElementById('swot-check-btn').disabled=(placed<12);
+  if(placed===12)document.getElementById('swot-progress-label').textContent='All cards placed — ready to check!';
+  else document.getElementById('swot-progress-label').textContent='Place all 12 cards to unlock Check Answers';
+}
+
+function checkSwot(){
+  if(swotDone)return;
+  let correct=0;
+  ['S','W','O','T'].forEach(cat=>{
+    document.getElementById('zone-'+cat).querySelectorAll('.sort-card').forEach(el=>{
+      const ok=el.dataset.cat===cat;
+      if(ok)correct++;
+      const tag=document.createElement('span');
+      tag.className='result-tag '+(ok?'correct':'wrong');
+      tag.textContent=ok?'correct':'should be '+el.dataset.cat;
+      el.appendChild(tag);
+      el.style.cursor='default';
+      el.draggable=false;
+    });
+  });
+  swotScore=correct;
+  swotDone=true;
+  const fb=document.getElementById('swot-feedback');
+  if(correct===12){
+    fb.className='feedback-box show good';
+    fb.innerHTML='<strong>12 / 12 — perfect!</strong> All cards correctly sorted.';
+    document.getElementById('swot-done').classList.add('show');
+  } else {
+    fb.className='feedback-box show bad';
+    fb.innerHTML='<strong>'+correct+' of 12 correct.</strong> Cards marked "should be ___" are in the wrong category. Key reminder: Strengths and Weaknesses are <em>internal</em> (inside Vertex\'s control). Opportunities and Threats are <em>external</em> (outside forces). Try again after reviewing those cards.';
+  }
+  document.getElementById('swot-score-display').textContent=correct+' / 12 cards correct';
+  document.getElementById('swot-check-btn').disabled=true;
+  updateScoreBadge();
+}
+
+function resetSwot(){
+  swotDone=false;
+  swotScore=0;
+  document.getElementById('swot-feedback').className='feedback-box';
+  document.getElementById('swot-done').classList.remove('show');
+  document.getElementById('swot-check-btn').disabled=true;
+  document.getElementById('swot-progress').style.width='0%';
+  document.getElementById('swot-count').textContent='0 / 12';
+  ['S','W','O','T'].forEach(cat=>{
+    document.getElementById('zone-'+cat).querySelectorAll('.sort-card').forEach(el=>{
+      el.querySelectorAll('.result-tag').forEach(t=>t.remove());
+      el.draggable=true;
+      el.style.cursor='grab';
+      document.getElementById('pool').appendChild(el);
+    });
+  });
+  updateSwotProgress();
+  updateScoreBadge();
+}
+
+function buildSmartGoals(){
+  const c=document.getElementById('smart-goals-container');
+  c.innerHTML='';
+  GOALS.forEach((g,i)=>{
+    const div=document.createElement('div');
+    div.className='goal-block';
+    div.innerHTML=
+      '<div class="goal-num">Goal '+(i+1)+' of '+GOALS.length+'</div>'+
+      '<div class="goal-text">"'+g.text+'"</div>'+
+      '<div class="hint"><i class="ti ti-bulb" style="font-size:13px;flex-shrink:0;margin-top:1px"></i> '+g.hint+'</div>'+
+      '<div class="checks-label">Which SMART elements are missing? Select all that apply:</div>'+
+      '<div class="missing-checks" id="checks-'+g.id+'">'+
+        ['S','M','A','R','T'].map(l=>'<button class="check-pill" data-letter="'+l+'" onclick="this.classList.toggle(\'selected\')">'+l+'</button>').join('')+
+      '</div>'+
+      '<textarea class="rewrite-area" id="rewrite-'+g.id+'" placeholder="Rewrite the goal here to make it fully SMART for Vertex Labs..." oninput="updateSmartProgress()"></textarea>'+
+
+```
+  '<div class="goal-feedback" id="fb-'+g.id+'"></div>';
+c.appendChild(div);
+```
+
+});
+}
+
+function updateSmartProgress(){
+let filled=0;
+GOALS.forEach(g=>{
+const ta=document.getElementById(‘rewrite-’+g.id);
+if(ta&&ta.value.trim().length>20)filled++;
+});
+const pct=Math.round((filled/GOALS.length)*100);
+document.getElementById(‘smart-progress’).style.width=pct+’%’;
+document.getElementById(‘smart-count’).textContent=filled+’ / 5 rewritten’;
+}
+
+function checkSmart(){
+let correct=0;
+GOALS.forEach(g=>{
+const selected=Array.from(document.querySelectorAll(’#checks-’+g.id+’ .check-pill.selected’)).map(b=>b.dataset.letter);
+const rewrite=document.getElementById(‘rewrite-’+g.id).value.trim();
+const missingOk=g.missing.every(l=>selected.includes(l))&&selected.every(l=>g.missing.includes(l));
+const hasRewrite=rewrite.length>25;
+const fb=document.getElementById(‘fb-’+g.id);
+if(missingOk&&hasRewrite){
+correct++;
+fb.className=‘goal-feedback show good’;
+fb.textContent=‘Good — missing element(s) correctly identified (’+g.missing.join(’, ‘)+’) and rewrite present. Make sure your rewrite actually includes those elements.’;
+} else if(!missingOk&&hasRewrite){
+fb.className=‘goal-feedback show bad’;
+fb.textContent=‘The missing element(s) for this goal are: ‘+g.missing.join(’, ‘)+’. Check your selections and try again.’;
+} else if(missingOk&&!hasRewrite){
+fb.className=‘goal-feedback show bad’;
+fb.textContent=‘Correct elements selected (’+g.missing.join(’, ‘)+’) — now write your rewrite above.’;
+} else {
+fb.className=‘goal-feedback show bad’;
+fb.textContent=‘Missing element(s) should be: ‘+g.missing.join(’, ‘)+’. Also add your rewrite above.’;
+}
+});
+smartScore=correct;
+smartDone=true;
+document.getElementById(‘smart-score-display’).textContent=correct+’ / ‘+GOALS.length+’ goals correctly identified and rewritten’;
+if(correct===GOALS.length)document.getElementById(‘smart-done’).classList.add(‘show’);
+updateScoreBadge();
+}
+
+function resetSmart(){
+smartDone=false;
+smartScore=0;
+document.getElementById(‘smart-done’).classList.remove(‘show’);
+document.getElementById(‘smart-progress’).style.width=‘0%’;
+document.getElementById(‘smart-count’).textContent=‘0 / 5 rewritten’;
+GOALS.forEach(g=>{
+document.querySelectorAll(’#checks-’+g.id+’ .check-pill’).forEach(p=>p.classList.remove(‘selected’));
+document.getElementById(‘rewrite-’+g.id).value=’’;
+const fb=document.getElementById(‘fb-’+g.id);
+fb.className=‘goal-feedback’;
+fb.textContent=’’;
+});
+updateScoreBadge();
+}
+
+function updateScoreBadge(){
+const badge=document.getElementById(‘score-badge’);
+const val=document.getElementById(‘score-badge-val’);
+if(swotDone||smartDone){
+badge.classList.add(‘show’);
+const parts=[];
+if(swotDone)parts.push(‘SWOT: ‘+swotScore+’/12’);
+if(smartDone)parts.push(‘SMART: ‘+smartScore+’/5’);
+val.textContent=parts.join(’ · ’);
+} else {
+badge.classList.remove(‘show’);
+}
+}
+
+function switchTab(name,btn){
+document.querySelectorAll(’.tab-btn’).forEach(b=>b.classList.remove(‘active’));
+document.querySelectorAll(’.tab-pane’).forEach(p=>p.classList.remove(‘active’));
+btn.classList.add(‘active’);
+document.getElementById(‘tab-’+name).classList.add(‘active’);
+}
+
+buildPool();
+buildSmartGoals();
+</script>
+
+</body>
+</html>
